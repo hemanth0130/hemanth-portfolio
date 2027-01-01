@@ -225,10 +225,14 @@
       }
       function syncAmoledAttr() {
         var amoled = isAmoledPhone();
-        document.documentElement.setAttribute('data-amoled', amoled ? 'true' : 'false');
+        var root = document.documentElement;
+        var bgColor = currentTheme === 'light' ? '#ffffff' : (amoled ? '#000000' : '#0f1117');
+        root.setAttribute('data-amoled', amoled ? 'true' : 'false');
+        root.style.backgroundColor = bgColor;
+        root.style.colorScheme = currentTheme === 'dark' ? 'dark' : 'light';
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) {
-          meta.setAttribute('content', currentTheme === 'light' ? '#ffffff' : (amoled ? '#000000' : '#0f1117'));
+          meta.setAttribute('content', bgColor);
         }
         return amoled;
       }
