@@ -218,7 +218,8 @@
         try {
           var isCoarseMobile = matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) <= 900;
           var hasWideGamutOrHdr = matchMedia('(color-gamut: p3)').matches || matchMedia('(dynamic-range: high)').matches;
-          return isCoarseMobile && hasWideGamutOrHdr;
+          var isHighDpiMobile = (window.devicePixelRatio || 1) >= 2.25;
+          return isCoarseMobile && (hasWideGamutOrHdr || isHighDpiMobile);
         } catch (e) {
           return false;
         }
@@ -227,13 +228,14 @@
         var amoled = isAmoledPhone();
         var root = document.documentElement;
         var bgColor = currentTheme === 'light' ? '#ffffff' : (amoled ? '#000000' : '#0f1117');
+        var scheme = currentTheme === 'dark' ? 'only dark' : 'only light';
         root.setAttribute('data-amoled', amoled ? 'true' : 'false');
         root.style.backgroundColor = bgColor;
-        root.style.colorScheme = currentTheme === 'dark' ? 'dark' : 'light';
+        root.style.colorScheme = scheme;
+        var csMeta = document.getElementById('colorSchemeMeta') || document.querySelector('meta[name="color-scheme"]');
+        if (csMeta) csMeta.setAttribute('content', scheme);
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) {
-          meta.setAttribute('content', bgColor);
-        }
+        if (meta) meta.setAttribute('content', bgColor);
         return amoled;
       }
       let currentTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
